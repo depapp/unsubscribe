@@ -223,7 +223,7 @@ async function runLane(lane: Lane, pick: Json | undefined, retry: boolean, emit:
   const id = lane.job.id;
   const tool = lane.tools[Number(pick?.tool)];
   if (!tool || !pick) {
-    lane.dead = true;
+    lane.failure = `\nYou gave no valid choice for this job. Reply with a tool number from 0 to ${lane.tools.length - 1} and its input.`;
     return;
   }
   emit({ t: "job", id, step: "run", text: `${tool.provider} ${tool.endpoint}`, provider: tool.provider, endpoint: tool.endpoint, retry });
