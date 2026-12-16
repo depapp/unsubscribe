@@ -103,6 +103,8 @@ const clientIp = (request: Request) => request.headers.get("x-real-ip") ?? "unkn
 export async function handle(request: Request): Promise<Response> {
   // No CORS headers: only the page served from this origin may spend the deployment's Monid credit.
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  // A JSON content type forces a cross-site page through a preflight, which this handler refuses.
+  if (!/^application\/json\b/i.test(request.headers.get("content-type") ?? "")) return new Response("Send JSON", { status: 415 });
   let req: GenerateRequest;
   try {
     req = parseRequest(await request.json());
