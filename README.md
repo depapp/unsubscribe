@@ -6,6 +6,8 @@ Name a tool you pay for every month. An agent rebuilds it on the spot from pay-p
 
 Four Monid tools run in parallel (Reddit, X, Google News, YouTube), the dashboard appears with charts, feeds, a filter and sortable tables, and the receipt reads `This session $0.00306`.
 
+**Try it:** [unsubscribe.web.id](https://unsubscribe.web.id/) · **Watch:** [one-minute demo](https://www.youtube.com/watch?v=-GYJC_pAQto)
+
 Built for the [Burn The Chat](https://www.burnthechat.com) buildathon.
 
 ## How it works
