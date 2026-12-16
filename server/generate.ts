@@ -83,8 +83,6 @@ export function generate(req: GenerateRequest, signal?: AbortSignal): ReadableSt
   });
 }
 
-export const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
-
 const hits = new Map<string, number[]>();
 const RATE = Number(process.env.RATE_LIMIT ?? 4);
 
@@ -103,17 +101,17 @@ const clientIp = (request: Request) => request.headers.get("x-real-ip") ?? "unkn
 
 /** Fetch-style handler shared by the Vercel function and the local dev server. */
 export async function handle(request: Request): Promise<Response> {
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-  if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: CORS });
+  // No CORS headers: only the page served from this origin may spend the deployment's Monid credit.
+  if (request.method !== "POST") return new Response("Method not allowed", { status: 405 });
   let req: GenerateRequest;
   try {
     req = parseRequest(await request.json());
   } catch (e) {
-    return new Response(e instanceof Error ? e.message : "Bad request", { status: 400, headers: CORS });
+    return new Response(e instanceof Error ? e.message : "Bad request", { status: 400 });
   }
-  if (!process.env.THESYS_API_KEY || !monidReady()) return new Response("The server is missing its OpenUI Gateway or Monid key.", { status: 503, headers: CORS });
-  if (!allow(clientIp(request))) return new Response("Too many requests. Try again in a minute.", { status: 429, headers: { ...CORS, "Retry-After": "60" } });
+  if (!process.env.THESYS_API_KEY || !monidReady()) return new Response("The server is missing its OpenUI Gateway or Monid key.", { status: 503 });
+  if (!allow(clientIp(request))) return new Response("Too many requests. Try again in a minute.", { status: 429, headers: { "Retry-After": "60" } });
   return new Response(generate(req, request.signal), {
-    headers: { ...CORS, "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
   });
 }
