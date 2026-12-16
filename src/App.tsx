@@ -136,7 +136,13 @@ export function App() {
   const live = useRef({ plan, program, busy });
   live.current = { plan, program, busy };
 
-  useEffect(() => localStorage.setItem(GRAVES, JSON.stringify(graves)), [graves]);
+  useEffect(() => {
+    try {
+      localStorage.setItem(GRAVES, JSON.stringify(graves));
+    } catch {
+      // Storage is blocked; the graveyard lasts for this visit only.
+    }
+  }, [graves]);
 
   const run = async (request: string, followUp: boolean) => {
     const now = live.current;
