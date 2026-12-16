@@ -143,7 +143,7 @@ Rules for jobs
 const PICK = `You operate Monid data tools. For each job you get what to fetch and candidate tools with their input schemas. For every job choose the one tool most likely to return it and write its input.
 Reply with one JSON object and nothing else, keyed by job id: {"a": {"tool": <number>, "input": {"queryParams": {...}, "body": {...}, "pathParams": {...}}}, "b": {...}}
 Include only the input sections the tool's schema has. Fill every required field, use the schema's exact field names and types, and ask for about 10 results when the tool has a limit.
-Make search text short but unambiguous: a brand that is also a common word needs a qualifier (for example "Notion app"). When a search tool lets you choose, sort by relevance or popularity ("top") rather than newest ("latest"), over the past month rather than the past day. Among tools that would do equally well prefer the faster one, then the cheaper one.
+Make search text short but unambiguous: a brand that is also a common word needs a qualifier (for example "Notion app"). Unless the job asks for the newest items, when a search tool lets you choose, sort by relevance or popularity ("top") rather than newest ("latest"), over the past month rather than the past day. Among tools that would do equally well prefer the faster one, then the cheaper one.
 A call may cost at most $${MAX_COST}. When a tool's price depends on its input, keep the input small enough to stay under that; you cannot raise the limit.`;
 
 const cleanJob = (j: unknown, i: number): Job | null => {
