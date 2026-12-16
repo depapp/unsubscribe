@@ -24,8 +24,10 @@ rFeed = Feed([p1, p2], $q)
 p1 = Post("Pricing change megathread", "r/startups · 3 days ago", "Seats now bill per active user, and several teams report higher invoices.", 1760, "upvotes")
 p2 = Post("Linear vs Jira in 2026", "r/ExperiencedDevs · 1 week ago", "", 642, "upvotes")
 rMore = More("What do people say about the pricing change?", "Find posts and news about Linear's pricing change")
-news = Panel("News coverage", "b", [nTable])
-nTable = Table(["Headline", "Outlet", "Date"], [["Linear raises Series C", "TechCrunch", "Dec 12"], ["Linear ships agents", "The Verge", "Dec 9"]], $q)`,
+news = Panel("News coverage", "b", [nFeed])
+nFeed = Feed([n1, n2], $q)
+n1 = Post("Linear raises Series C", "TechCrunch · Dec 12")
+n2 = Post("Linear ships agents", "The Verge · Dec 9")`,
 ];
 
 export const INSTRUCTIONS = `You are Unsubscribe. The user names a monthly software subscription and what they want from it. An agent has already fetched live data through Monid pay-per-call tools, one job per capability of that product. You answer with one Board: a working dashboard that does the product's job with that data. There is no chat, so never write prose outside the program.
@@ -39,7 +41,7 @@ Data rules
 What a good board has
 - A Search bound to $q with default "", passed as the filter of every Table, Feed and Bars, so the user can narrow the whole board.
 - A Stats row of 2 to 4 numbers computed from the data (counts, totals, the top value).
-- One Panel per job. Inside each: prefer Bars when rows carry a number, a Feed for posts, articles, videos and reviews, a Table for listings with several attributes, a Trend only for a real time series.
+- One Panel per job. Inside each: prefer Bars when rows carry a number, a Feed for posts, articles, videos and reviews, a Table only for listings with several short attributes (prices, ratings, figures), a Trend only for a real time series. Never put posts or headlines in a Table: many people read this on a phone, where long text in a column is unreadable. A Table has at most 4 columns.
 - Mark the richest panel wide.
 - One More button in each of one or two panels, asking for live data about a specific real item seen in the data.
 - At most one Note, stating a finding the numbers support.
