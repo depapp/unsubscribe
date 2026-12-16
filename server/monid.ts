@@ -40,7 +40,7 @@ type Emit = (e: Event) => void;
 const API = "https://api.monid.ai/v1";
 /** The most one tool run may cost, in USD. Monid enforces it too. */
 export const MAX_COST = Number(process.env.MONID_MAX_COST ?? 0.006);
-const MAX_DATA = 4200;
+const MAX_DATA = 6000;
 export const MAX_JOBS = 4;
 
 export const monidReady = () => !!process.env.MONID_API_KEY;
@@ -62,8 +62,12 @@ export const usd = (price: unknown): number => {
   return typeof p.amount === "number" ? p.amount : (p.amount?.value ?? 0);
 };
 
-const NOISE = /^(id|.*_id|.*Id|.*_fullname|avatar.*|profile_image.*|thumbnail.*|media.*|entities|cursor|meta|.*_url|permalink|icon.*|banner.*|preview|.*html|.*flair.*|awards?.*|all_awardings|gildings|kids|search_parameters|link|url|.*token|pagination|image.*|.*_type|.*color.*|.*_enabled|.*_only|is_.*|can_.*|allow_.*|hide.*|send_.*|.*_set|.*_metadata|whitelist.*|wls|pwls|edited|domain|treatment_tags|.*_utc|quarantine|locked|stickied|pinned|spoiler|archived|saved|clicked|visited|name)$/;
+const NOISE = /^(id|__typename|edit_control|.*_range|.*_label|.*_language|friends_count|favourites_count|fast_followers_count|.*_id|.*Id|.*_fullname|avatar.*|profile_image.*|thumbnail.*|media.*|entities|cursor|meta|.*_url|permalink|icon.*|banner.*|preview|.*html|.*flair.*|awards?.*|all_awardings|gildings|kids|search_parameters|link|url|.*token|pagination|.*[Ii]mage.*|.*[Ll]ocation|bookmark.*|author_?[Cc]reated.*|.*_type|.*color.*|.*_enabled|.*_only|is_.*|can_.*|allow_.*|hide.*|send_.*|.*_set|.*_metadata|whitelist.*|wls|pwls|edited|domain|treatment_tags|.*_utc|quarantine|locked|stickied|pinned|spoiler|archived|saved|clicked|visited|name)$/;
 const SIGNAL = /title|headline|text|body|snippet|description|summary|score|ups$|upvote|comment|view|like|repl|retweet|share|date|time|created|published|author|user|channel|subreddit|source|price|rating|review|count|volume|rank|position|value|keyword|query|interest|traffic|star|follower/i;
+
+const CORE = /^(title|headline|text|full_?text|body|selftext|content|snippet|description|summary)$/i;
+/** What a row says outranks its numbers, which outrank details about who posted it. */
+const weight = (k: string) => (CORE.test(k) ? 3 : /^(author|user|owner|channel)./i.test(k) ? (/name$/i.test(k) ? 1 : 0) : SIGNAL.test(k) ? 2 : 0);
 
 interface Fit { text: number; items: number; keys: number }
 
@@ -81,7 +85,7 @@ export function compact(value: unknown, fit: Fit = { text: 200, items: 10, keys:
     kept.push([k, c]);
   }
   // Wide records keep their fact-bearing fields first.
-  if (kept.length > fit.keys) kept.sort((x, y) => Number(SIGNAL.test(y[0])) - Number(SIGNAL.test(x[0])));
+  if (kept.length > fit.keys) kept.sort((x, y) => weight(y[0]) - weight(x[0]));
   return Object.fromEntries(kept.slice(0, fit.keys));
 }
 
@@ -139,7 +143,7 @@ Rules for jobs
 const PICK = `You operate Monid data tools. For each job you get what to fetch and candidate tools with their input schemas. For every job choose the one tool most likely to return it and write its input.
 Reply with one JSON object and nothing else, keyed by job id: {"a": {"tool": <number>, "input": {"queryParams": {...}, "body": {...}, "pathParams": {...}}}, "b": {...}}
 Include only the input sections the tool's schema has. Fill every required field, use the schema's exact field names and types, and ask for about 10 results when the tool has a limit.
-Make search text short but unambiguous: a brand that is also a common word needs a qualifier (for example "Notion app"). Among tools that would do equally well prefer the faster one, then the cheaper one.
+Make search text short but unambiguous: a brand that is also a common word needs a qualifier (for example "Notion app"). When a search tool lets you choose, sort by relevance or popularity ("top") rather than newest ("latest"), over the past month rather than the past day. Among tools that would do equally well prefer the faster one, then the cheaper one.
 A call may cost at most $${MAX_COST}. When a tool's price depends on its input, keep the input small enough to stay under that; you cannot raise the limit.`;
 
 const cleanJob = (j: unknown, i: number): Job | null => {
@@ -228,6 +232,7 @@ async function runLane(lane: Lane, pick: Json | undefined, retry: boolean, emit:
     lane.failure = `\nYou gave no valid choice for this job. Reply with a tool number from 0 to ${lane.tools.length - 1} and its input.`;
     return;
   }
+  if (process.env.MONID_DEBUG) console.error("pick", id, tool.provider, tool.endpoint, JSON.stringify(pick.input).slice(0, 300), "of", lane.tools.map((t) => `${t.provider}${t.endpoint}`).join(" "));
   emit({ t: "job", id, step: "run", text: `${tool.provider} ${tool.endpoint}`, provider: tool.provider, endpoint: tool.endpoint, retry });
   const t0 = Date.now();
   const started = await call("/run", { provider: tool.provider, endpoint: tool.endpoint, input: pick.input ?? {}, maxCost: MAX_COST }, signal);

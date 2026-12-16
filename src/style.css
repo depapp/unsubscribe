@@ -136,7 +136,27 @@ td.num { font-family: var(--mono); text-align: right; white-space: nowrap; }
 .foot { padding: 20px 24px; font-size: 12px; color: var(--soft); text-align: center; }
 
 @media (max-width: 900px) {
-  .work { grid-template-columns: 1fr; } .receipt { position: static; order: -1; }
+  .work { grid-template-columns: minmax(0, 1fr); } .receipt { position: static; order: -1; }
   .board-grid { grid-template-columns: 1fr; } .top-tag { display: none; }
   main { padding: 0 14px 40px; } .ask button { width: 100%; }
+}
+
+@media (max-width: 600px) {
+  .top { padding: 14px; } .hero { padding: 3vh 0 20px; } .hero p { font-size: 16px; }
+  /* 16px inputs keep iOS Safari from zooming the page on focus. */
+  .ask, .app-started .ask, .search input, .more-form input { font-size: 16px; }
+  .in-product { flex: 1 1 7em; } .in-want { flex: 1 1 100%; }
+  .presets { flex-wrap: nowrap; overflow-x: auto; margin-inline: -14px; padding-inline: 14px; scrollbar-width: none; }
+  .presets button { flex: none; }
+  .lanes { grid-template-columns: 1fr; gap: 6px; } .lane { padding: 8px 10px; }
+  .board-head h2 { font-size: 24px; } .board-head p { font-size: 15px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .stat { padding: 12px; } .stat b { font-size: 22px; overflow-wrap: anywhere; }
+  .panel { padding: 14px; border-radius: 12px; } .panel > header { flex-wrap: wrap; }
+  .bar { grid-template-columns: 1fr auto; gap: 2px 10px; } .bar-label { grid-column: 1 / -1; }
+  .post { gap: 10px; } .post-score { width: 48px; }
+  td, th button { padding: 6px 5px; }
+  /* A text column squeezed to a few words is unreadable; let the table scroll sideways instead. */
+  table { min-width: 540px; }
+  .more-form > button[type="submit"] { flex: 1 1 100%; padding: 12px; }
+  .graveyard { margin-top: 36px; } .graveyard ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .grave { width: auto; }
 }

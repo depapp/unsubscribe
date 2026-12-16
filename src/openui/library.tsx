@@ -4,7 +4,10 @@ import { z } from "zod/v4";
 import { useBoard } from "./context";
 
 const cell = z.union([z.string(), z.number()]);
+/** Props arrive half-written while the program streams, and a model can send null for a number. */
+const list = <T,>(v: T[] | undefined): T[] => (Array.isArray(v) ? v : []);
 const short = (n: number) => {
+  if (typeof n !== "number" || !Number.isFinite(n)) return "–";
   const a = Math.abs(n);
   if (a >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "B";
   if (a >= 1e6) return (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M";
@@ -24,7 +27,7 @@ const Stat = defineComponent({
   component: ({ props }) => (
     <div className="stat">
       <span className="stat-label">{props.label}</span>
-      <b>{typeof props.value === "number" ? short(props.value) : props.value}</b>
+      <b>{typeof props.value === "number" ? short(props.value) : String(props.value ?? "")}</b>
       {props.hint && <span className="stat-hint">{props.hint}</span>}
     </div>
   ),
@@ -34,7 +37,7 @@ const Stats = defineComponent({
   name: "Stats",
   description: "A row of 2 to 4 Stat tiles.",
   props: z.object({ items: z.array(Stat.ref) }),
-  component: ({ props, renderNode }) => <div className="stats">{renderNode(props.items)}</div>,
+  component: ({ props, renderNode }) => <div className="stats">{renderNode(list(props.items))}</div>,
 });
 
 const Bars = defineComponent({
@@ -42,7 +45,7 @@ const Bars = defineComponent({
   description: "A horizontal bar chart comparing one real number across 3 to 10 items, largest first. `labels` and `values` have the same length. `unit` names the number (\"upvotes\", \"views\", \"USD\").",
   props: z.object({ labels: z.array(z.string()), values: z.array(z.number()), unit: z.string().optional(), filter: z.string().optional().describe("Pass a Search's $variable to filter the bars as the user types.") }),
   component: ({ props }) => {
-    const rows = (props.labels ?? []).map((label, i) => ({ label, value: Number(props.values?.[i] ?? 0) })).filter((r) => matches(props.filter, r.label));
+    const rows = list(props.labels).map((label, i) => ({ label, value: Number(list(props.values)[i] ?? 0) })).filter((r) => matches(props.filter, r.label));
     const max = Math.max(1, ...rows.map((r) => Math.abs(r.value)));
     if (!rows.length) return <None what="bars" />;
     return (
@@ -65,7 +68,7 @@ const Trend = defineComponent({
   description: "A line chart of one number over time or rank, 4 to 30 points in order. Use only when the data has a real series (dates, months, positions).",
   props: z.object({ labels: z.array(z.string()), values: z.array(z.number()), unit: z.string().optional() }),
   component: ({ props }) => {
-    const v = (props.values ?? []).map(Number);
+    const v = list(props.values).map(Number).filter(Number.isFinite);
     if (v.length < 2) return null;
     const lo = Math.min(...v), hi = Math.max(...v), W = 600, H = 150, pad = 8;
     const x = (i: number) => pad + (i / (v.length - 1)) * (W - pad * 2);
@@ -93,14 +96,14 @@ const Table = defineComponent({
   props: z.object({ columns: z.array(z.string()), rows: z.array(z.array(cell)), filter: z.string().optional().describe("Pass a Search's $variable to filter rows as the user types.") }),
   component: ({ props }) => {
     const [sort, setSort] = useState<{ col: number; dir: 1 | -1 } | null>(null);
-    const rows = (props.rows ?? []).filter((r) => Array.isArray(r) && matches(props.filter, ...r));
+    const rows = list(props.rows).filter((r) => Array.isArray(r) && matches(props.filter, ...r));
     if (sort) rows.sort((a, b) => (typeof a[sort.col] === "number" && typeof b[sort.col] === "number" ? (a[sort.col] as number) - (b[sort.col] as number) : String(a[sort.col]).localeCompare(String(b[sort.col]))) * sort.dir);
     return (
       <div className="table-wrap">
         <table>
           <thead>
             <tr>
-              {(props.columns ?? []).map((c, i) => (
+              {list(props.columns).map((c, i) => (
                 <th key={i} aria-sort={sort?.col === i ? (sort.dir > 0 ? "ascending" : "descending") : "none"}>
                   <button type="button" onClick={() => setSort((s) => ({ col: i, dir: s?.col === i && s.dir === -1 ? 1 : -1 }))}>
                     {c} <span aria-hidden>{sort?.col === i ? (sort.dir > 0 ? "▲" : "▼") : ""}</span>
@@ -111,7 +114,7 @@ const Table = defineComponent({
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={i}>{r.map((c, j) => <td key={j} className={typeof c === "number" ? "num" : ""}>{typeof c === "number" ? short(c) : c}</td>)}</tr>
+              <tr key={i}>{r.map((c, j) => <td key={j} className={typeof c === "number" ? "num" : ""}>{typeof c === "number" ? short(c) : String(c ?? "")}</td>)}</tr>
             ))}
           </tbody>
         </table>
@@ -127,7 +130,7 @@ const Post = defineComponent({
   props: z.object({ title: z.string(), meta: z.string().optional(), text: z.string().optional(), score: z.number().optional(), scoreLabel: z.string().optional() }),
   component: ({ props }) => (
     <li className="post">
-      {props.score !== undefined && (
+      {typeof props.score === "number" && (
         <span className="post-score"><b>{short(props.score)}</b>{props.scoreLabel}</span>
       )}
       <div>
@@ -144,7 +147,7 @@ const Feed = defineComponent({
   description: "A list of 3 to 10 Posts, most important first.",
   props: z.object({ items: z.array(Post.ref), filter: z.string().optional().describe("Pass a Search's $variable to filter posts as the user types.") }),
   component: ({ props, renderNode }) => {
-    const items = (props.items ?? []).filter((it) => {
+    const items = list(props.items).filter((it) => {
       const p = ((it as { props?: Record<string, unknown> } | null)?.props ?? {}) as Record<string, unknown>;
       return matches(props.filter, p.title, p.meta, p.text);
     });
@@ -175,7 +178,7 @@ const Choice = defineComponent({
     const field = useStateField("choice", props.value);
     return (
       <div className="choice" role="radiogroup">
-        {(props.options ?? []).map((o) => (
+        {list(props.options).map((o) => (
           <button key={o} type="button" role="radio" aria-checked={field.value === o} className={field.value === o ? "on" : ""} onClick={() => field.setValue(o)}>
             {o}
           </button>
@@ -225,7 +228,7 @@ const Panel = defineComponent({
             </span>
           )}
         </header>
-        {renderNode(props.blocks)}
+        {renderNode(list(props.blocks))}
       </section>
     );
   },
@@ -241,7 +244,7 @@ const Board = defineComponent({
         <h2>{props.title}</h2>
         <p>{props.summary}</p>
       </header>
-      <div className="board-grid">{renderNode(props.sections)}</div>
+      <div className="board-grid">{renderNode(list(props.sections))}</div>
     </article>
   ),
 });
