@@ -215,7 +215,7 @@ export function slim(schema: unknown, depth = 0): unknown {
 
 const menu = (lane: Lane) =>
   `Job ${lane.job.id}: ${lane.job.want}\n` +
-  lane.tools.map((t, i) => `Tool ${i}: ${t.provider} ${t.endpoint}, $${t.price} per call, usually answers in ${t.secs}s\n${t.description}\nInput schema: ${JSON.stringify(slim(t.input)).slice(0, 2400)}\nNotes: ${JSON.stringify(t.notes ?? []).slice(0, 400)}`).join("\n") +
+  lane.tools.map((t, i) => `Tool ${i}: ${t.provider} ${t.endpoint}, $${t.price} per call, usually answers in ${t.secs}s\n${t.description}\nInput schema: ${(JSON.stringify(slim(t.input)) ?? "{}").slice(0, 2400)}\nNotes: ${JSON.stringify(t.notes ?? []).slice(0, 400)}`).join("\n") +
   (lane.failure ?? "");
 
 /** Runs the tool chosen for one job. Sets the lane's result, or the reason to give the model for a second try. */
