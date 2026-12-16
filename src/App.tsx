@@ -210,6 +210,10 @@ export function App() {
       }
     } catch (e) {
       if (!controller.signal.aborted) setError(e instanceof Error ? e.message : "Something went wrong.");
+      // A follow-up that failed after Monid billed it still cost money on the board already saved.
+      const p = current as Plan | null;
+      const spent = got.reduce((s, l) => s + l.cost, 0);
+      if (base && p && spent > 0) setGraves((gs) => gs.map((g) => (g.product === p.product ? { ...g, cost: g.cost + spent } : g)));
     } finally {
       setBusy(false);
       setBuilding(false);
