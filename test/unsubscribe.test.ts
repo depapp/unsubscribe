@@ -136,6 +136,7 @@ describe("coverAll", () => {
         runs.push({ provider: String(body.provider), body });
         return json(outputs[`${body.provider}#${runs.filter((r) => r.provider === body.provider).length}`] ?? { status: "COMPLETED", output: { items: [{ title: "A real result title" }] }, billing: { reportedCost: { value: 1500 } } });
       }
+      if (url.includes("/runs/")) return { status: 502, json: async () => ({}) };
       throw new Error(`unexpected ${url}`);
     });
   });
@@ -155,7 +156,7 @@ describe("coverAll", () => {
 
   it("retries a failed job once and reports it when it fails again", async () => {
     outputs["good#1"] = { status: "FAILED", message: "bad input" };
-    outputs["good#2"] = { status: "COMPLETED", output: [] };
+    outputs["good#2"] = { status: "COMPLETED", output: [], billing: { reportedCost: { value: 900 } } };
     const events: Event[] = [];
     const asked: string[] = [];
     const results = await coverAll(p, (s, u) => (asked.push(u), pickFirst(s, u)), (e) => events.push(e));
@@ -164,10 +165,25 @@ describe("coverAll", () => {
     expect(asked[1]).not.toContain("Job b:");
     expect(results.map((r) => r.job.id)).toEqual(["b"]);
     expect(events.at(-1)).toMatchObject({ t: "job", id: "a", step: "fail" });
+    expect(events.filter((e) => e.t === "spent")).toEqual([{ t: "spent", id: "a", provider: "good", endpoint: "/search", cost: 0.0009 }]);
+  });
+
+  it("gives a job the model skipped or mis-numbered its second round", async () => {
+    let round = 0;
+    const results = await coverAll(p, async (s, u) => (round++ ? pickFirst(s, u) : JSON.stringify({ a: { tool: 9, input: {} } })), () => {});
+    expect(results.map((r) => r.job.id)).toEqual(["a", "b"]);
+  });
+
+  it("lists a tool that has no input schema", async () => {
+    const real = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: { body?: string }) => (url.endsWith("/inspect") ? { status: 200, json: async () => ({}) } : real(url, init as never)));
+    expect((await coverAll(p, pickFirst, () => {})).length).toBe(2);
   });
 
   it("never starts a second paid run while the first is still going", async () => {
-    outputs["good#1"] = { status: "RUNNING" };
+    outputs["good#1"] = { status: "RUNNING", runId: "r1" };
+    // Every status poll fails, so the run is never confirmed finished.
+    vi.stubGlobal("setTimeout", (fn: () => void) => (fn(), 0));
     await coverAll(p, pickFirst, () => {});
     expect(runs.filter((r) => r.provider === "good")).toHaveLength(1);
   });

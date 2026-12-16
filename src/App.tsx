@@ -6,7 +6,7 @@ import { BoardCtx, type Source } from "./openui/context";
 import { library } from "./openui/library";
 
 interface Lane { id: string; name: string; step: string; text: string; provider?: string; endpoint?: string; cost?: number; ms?: number; retry?: boolean }
-interface Line extends Source { id: string; name: string }
+interface Line extends Source { id: string; name: string; empty?: boolean }
 interface Grave { product: string; monthly: number; cost: number; at: number }
 
 const PRESETS: { product: string; price: string; want: string }[] = [
@@ -173,6 +173,10 @@ export function App() {
           });
           setLines((all) => [...all, line]);
         }
+      } else if (e.t === "spent") {
+        const line = { id: e.id, name: "No usable data", provider: e.provider, endpoint: e.endpoint, cost: e.cost, ms: 0, empty: true };
+        got.push(line);
+        setLines((all) => [...all, line]);
       } else if (e.t === "build") setBuilding(true);
     };
     try {
@@ -207,7 +211,7 @@ export function App() {
 
   const submit = () => run(form.product.trim() ? `I pay for ${form.product.trim()} to ${form.want.trim() || "do its main job"}` : form.want, false);
   const ask = (prompt: string) => void run(prompt, true);
-  const sources = useMemo(() => Object.fromEntries(lines.map((l) => [l.id, l])), [lines]);
+  const sources = useMemo(() => Object.fromEntries(lines.filter((l) => !l.empty).map((l) => [l.id, l])), [lines]);
   const ctx = useMemo(() => ({ sources, ask, busy }), [sources, busy]);
   const started = busy || !!program || !!plan;
 

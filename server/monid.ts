@@ -28,6 +28,8 @@ export interface Plan {
 export type Event =
   | { t: "plan"; plan: Plan }
   | { t: "job"; id: string; step: "discover" | "found" | "run" | "done" | "fail"; text: string; provider?: string; endpoint?: string; cost?: number; ms?: number; candidates?: number; retry?: boolean }
+  /** A run Monid billed that gave nothing usable; it belongs on the receipt but behind no panel. */
+  | { t: "spent"; id: string; provider: string; endpoint: string; cost: number }
   | { t: "build" }
   | { t: "fail"; text: string };
 
@@ -231,10 +233,10 @@ async function runLane(lane: Lane, pick: Json | undefined, retry: boolean, emit:
   const started = await call("/run", { provider: tool.provider, endpoint: tool.endpoint, input: pick.input ?? {}, maxCost: MAX_COST }, signal);
   const run = await finish(started.json, signal);
   const provider = (run.providerResponse ?? {}) as { httpStatus?: number; error?: unknown };
+  const micro = ((run.billing as Json | undefined)?.reportedCost as { value?: number } | undefined)?.value;
   if (run.status === "COMPLETED" && (provider.httpStatus ?? 200) < 400 && run.output != null) {
     const data = fitted(run.output);
     if (data.length > 20) {
-      const micro = ((run.billing as Json | undefined)?.reportedCost as { value?: number } | undefined)?.value;
       const cost = typeof micro === "number" ? micro / 1e6 : tool.price;
       const ms = Date.now() - t0;
       emit({ t: "job", id, step: "done", text: `${tool.provider} ${tool.endpoint}`, provider: tool.provider, endpoint: tool.endpoint, cost, ms });
@@ -242,6 +244,7 @@ async function runLane(lane: Lane, pick: Json | undefined, retry: boolean, emit:
       return;
     }
   }
+  if (typeof micro === "number" && micro > 0) emit({ t: "spent", id, provider: tool.provider, endpoint: tool.endpoint, cost: micro / 1e6 });
   const why = JSON.stringify(provider.error ?? run.message ?? run.reason ?? started.json.message ?? started.json.error ?? run.status ?? started.status).slice(0, 300);
   if (process.env.MONID_DEBUG) console.error(id, tool.provider, tool.endpoint, JSON.stringify(pick.input).slice(0, 300), why, JSON.stringify(run.output ?? null).slice(0, 200));
   lane.failure = `\nYour last choice for this job, tool ${pick.tool} with input ${JSON.stringify(pick.input).slice(0, 400)}, failed or came back empty: ${why}. Fix the input or choose another tool.`;
