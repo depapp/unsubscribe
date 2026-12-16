@@ -196,6 +196,7 @@ export function App() {
         },
         controller.signal,
       );
+      if (!final) throw new Error("No dashboard came back. Please try again.");
       setProgram(merge(final));
       setAsks((n) => n + 1);
       if (base) setGeneration((g) => g + 1);
