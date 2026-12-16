@@ -45,6 +45,6 @@ createServer(async (req, res) => {
   });
   const response = process.env.FIXTURE && req.method === "POST" ? fixture() : await handle(request);
   res.writeHead(response.status, Object.fromEntries(response.headers));
-  if (response.body) Readable.fromWeb(response.body as never).on("error", () => res.end()).pipe(res);
+  if (response.body) Readable.fromWeb(response.body as never).on("error", () => res.destroy()).pipe(res);
   else res.end();
 }).listen(port, () => console.log(`Unsubscribe API on http://localhost:${port}/api/generate`));
