@@ -165,7 +165,9 @@ export async function plan(request: string, price: number | undefined, ask: Ask,
 async function finish(run: Json, signal?: AbortSignal): Promise<Json> {
   for (let i = 0; i < 12 && run.status === "RUNNING" && typeof run.runId === "string"; i++) {
     await new Promise((r) => setTimeout(r, 1500));
-    run = (await call(`/runs/${run.runId}`, undefined, signal)).json;
+    const next = (await call(`/runs/${run.runId}`, undefined, signal)).json;
+    // A failed poll says nothing about the run; it is still going as far as we know.
+    if (typeof next.status === "string") run = next;
   }
   return run;
 }
