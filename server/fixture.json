@@ -1,0 +1,163 @@
+{
+ "plan": {
+  "product": "Brandwatch",
+  "category": "social listening",
+  "monthly": 800,
+  "priceSource": "estimate",
+  "subject": "Notion app",
+  "jobs": [
+   {
+    "id": "a",
+    "name": "Reddit mentions",
+    "tool": "reddit search posts",
+    "want": "recent reddit posts about Notion app"
+   },
+   {
+    "id": "c",
+    "name": "News coverage",
+    "tool": "google news search",
+    "want": "news about Notion app"
+   },
+   {
+    "id": "d",
+    "name": "YouTube coverage",
+    "tool": "youtube search videos",
+    "want": "youtube videos about Notion app"
+   }
+  ]
+ },
+ "evs": [
+  {
+   "at": 0,
+   "e": {
+    "t": "job",
+    "id": "a",
+    "step": "discover",
+    "text": "Searching Monid for \"reddit search posts\""
+   }
+  },
+  {
+   "at": 23,
+   "e": {
+    "t": "job",
+    "id": "c",
+    "step": "discover",
+    "text": "Searching Monid for \"google news search\""
+   }
+  },
+  {
+   "at": 24,
+   "e": {
+    "t": "job",
+    "id": "d",
+    "step": "discover",
+    "text": "Searching Monid for \"youtube search videos\""
+   }
+  },
+  {
+   "at": 1077,
+   "e": {
+    "t": "job",
+    "id": "d",
+    "step": "found",
+    "text": "4 tools from $0.00015 a call",
+    "candidates": 4
+   }
+  },
+  {
+   "at": 1099,
+   "e": {
+    "t": "job",
+    "id": "c",
+    "step": "found",
+    "text": "4 tools from $0.00012 a call",
+    "candidates": 4
+   }
+  },
+  {
+   "at": 1122,
+   "e": {
+    "t": "job",
+    "id": "a",
+    "step": "found",
+    "text": "4 tools from $0.00015 a call",
+    "candidates": 4
+   }
+  },
+  {
+   "at": 1123,
+   "e": {
+    "t": "job",
+    "id": "d",
+    "step": "run",
+    "text": "crawl4ai /youtube/search",
+    "provider": "crawl4ai",
+    "endpoint": "/youtube/search",
+    "retry": false
+   }
+  },
+  {
+   "at": 1124,
+   "e": {
+    "t": "job",
+    "id": "c",
+    "step": "run",
+    "text": "crawl4ai /google/news",
+    "provider": "crawl4ai",
+    "endpoint": "/google/news",
+    "retry": false
+   }
+  },
+  {
+   "at": 1124,
+   "e": {
+    "t": "job",
+    "id": "a",
+    "step": "run",
+    "text": "crawl4ai /reddit/search",
+    "provider": "crawl4ai",
+    "endpoint": "/reddit/search",
+    "retry": false
+   }
+  },
+  {
+   "at": 4047,
+   "e": {
+    "t": "job",
+    "id": "a",
+    "step": "done",
+    "text": "crawl4ai /reddit/search",
+    "provider": "crawl4ai",
+    "endpoint": "/reddit/search",
+    "cost": 0.00028,
+    "ms": 2923
+   }
+  },
+  {
+   "at": 4231,
+   "e": {
+    "t": "job",
+    "id": "d",
+    "step": "done",
+    "text": "crawl4ai /youtube/search",
+    "provider": "crawl4ai",
+    "endpoint": "/youtube/search",
+    "cost": 0.00027,
+    "ms": 3108
+   }
+  },
+  {
+   "at": 4336,
+   "e": {
+    "t": "job",
+    "id": "c",
+    "step": "done",
+    "text": "crawl4ai /google/news",
+    "provider": "crawl4ai",
+    "endpoint": "/google/news",
+    "cost": 0.00012,
+    "ms": 3212
+   }
+  }
+ ]
+}

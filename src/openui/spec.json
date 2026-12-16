@@ -1,0 +1,446 @@
+{
+  "root": "Board",
+  "components": {
+    "Board": {
+      "signature": "Board(title: string, summary: string, sections: (Search | Stats | Panel | Note)[])",
+      "description": "The whole answer: a working dashboard that stands in for the subscription product. `title` names it in 2 to 6 words; `summary` is one sentence with the main finding from the data."
+    },
+    "Panel": {
+      "signature": "Panel(title: string, job: string, blocks: (Stats | Bars | Trend | Table | Feed | Choice | Note | More)[], wide?: boolean)",
+      "description": "One capability of the replaced product, built from one job's data. `job` is that job's id (\"a\" to \"d\"), so the panel can show which Monid tool paid for it. `wide` panels span the full width."
+    },
+    "Search": {
+      "signature": "Search(placeholder: string, value: $binding<string>)",
+      "description": "A text box that filters the board. Bind `value` to a $variable with default \"\" and pass the same $variable as `filter` to every Table, Feed and Bars it should narrow."
+    },
+    "Stats": {
+      "signature": "Stats(items: Stat[])",
+      "description": "A row of 2 to 4 Stat tiles."
+    },
+    "Stat": {
+      "signature": "Stat(label: string, value: string | number, hint?: string)",
+      "description": "One headline number from the data, such as a count, total, average or top value. `value` is the number already formatted; `hint` says what it covers in a few words."
+    },
+    "Bars": {
+      "signature": "Bars(labels: string[], values: number[], unit?: string, filter?: string)",
+      "description": "A horizontal bar chart comparing one real number across 3 to 10 items, largest first. `labels` and `values` have the same length. `unit` names the number (\"upvotes\", \"views\", \"USD\")."
+    },
+    "Trend": {
+      "signature": "Trend(labels: string[], values: number[], unit?: string)",
+      "description": "A line chart of one number over time or rank, 4 to 30 points in order. Use only when the data has a real series (dates, months, positions)."
+    },
+    "Table": {
+      "signature": "Table(columns: string[], rows: (string | number)[][], filter?: string)",
+      "description": "A table of real rows. Every row has one cell per column; numbers are passed as numbers so the user can sort by them. Click a header to sort."
+    },
+    "Feed": {
+      "signature": "Feed(items: Post[], filter?: string)",
+      "description": "A list of 3 to 10 Posts, most important first."
+    },
+    "Post": {
+      "signature": "Post(title: string, meta?: string, text?: string, score?: number, scoreLabel?: string)",
+      "description": "One real post, article, video, review or listing. `meta` is its source, author and date in a few words; `score` is its main number (upvotes, likes, views, rating) and `scoreLabel` names it."
+    },
+    "Choice": {
+      "signature": "Choice(options: string[], value: $binding<string>)",
+      "description": "A row of 2 to 5 options the user switches between. Bind `value` to a $variable whose default is one of the options, and use it in ternaries to swap what a Panel shows."
+    },
+    "Note": {
+      "signature": "Note(text: string)",
+      "description": "One sentence: a finding the numbers support, or a limit of the data. Use sparingly."
+    },
+    "More": {
+      "signature": "More(label: string, prompt: string)",
+      "description": "A button that fetches more live data and changes the board. `prompt` is the full follow-up request in plain words, naming a real item from the data."
+    }
+  },
+  "schema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "Board": {
+        "$ref": "#/$defs/Board"
+      },
+      "Panel": {
+        "$ref": "#/$defs/Panel"
+      },
+      "Search": {
+        "$ref": "#/$defs/Search"
+      },
+      "Stats": {
+        "$ref": "#/$defs/Stats"
+      },
+      "Stat": {
+        "$ref": "#/$defs/Stat"
+      },
+      "Bars": {
+        "$ref": "#/$defs/Bars"
+      },
+      "Trend": {
+        "$ref": "#/$defs/Trend"
+      },
+      "Table": {
+        "$ref": "#/$defs/Table"
+      },
+      "Feed": {
+        "$ref": "#/$defs/Feed"
+      },
+      "Post": {
+        "$ref": "#/$defs/Post"
+      },
+      "Choice": {
+        "$ref": "#/$defs/Choice"
+      },
+      "Note": {
+        "$ref": "#/$defs/Note"
+      },
+      "More": {
+        "$ref": "#/$defs/More"
+      }
+    },
+    "required": [
+      "Board",
+      "Panel",
+      "Search",
+      "Stats",
+      "Stat",
+      "Bars",
+      "Trend",
+      "Table",
+      "Feed",
+      "Post",
+      "Choice",
+      "Note",
+      "More"
+    ],
+    "additionalProperties": false,
+    "$defs": {
+      "Board": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Search"
+                },
+                {
+                  "$ref": "#/$defs/Stats"
+                },
+                {
+                  "$ref": "#/$defs/Panel"
+                },
+                {
+                  "$ref": "#/$defs/Note"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "summary",
+          "sections"
+        ],
+        "additionalProperties": false,
+        "description": "The whole answer: a working dashboard that stands in for the subscription product. `title` names it in 2 to 6 words; `summary` is one sentence with the main finding from the data."
+      },
+      "Search": {
+        "type": "object",
+        "properties": {
+          "placeholder": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "placeholder",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "A text box that filters the board. Bind `value` to a $variable with default \"\" and pass the same $variable as `filter` to every Table, Feed and Bars it should narrow."
+      },
+      "Stats": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Stat"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "A row of 2 to 4 Stat tiles."
+      },
+      "Stat": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "One headline number from the data, such as a count, total, average or top value. `value` is the number already formatted; `hint` says what it covers in a few words."
+      },
+      "Panel": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "job": {
+            "type": "string"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Stats"
+                },
+                {
+                  "$ref": "#/$defs/Bars"
+                },
+                {
+                  "$ref": "#/$defs/Trend"
+                },
+                {
+                  "$ref": "#/$defs/Table"
+                },
+                {
+                  "$ref": "#/$defs/Feed"
+                },
+                {
+                  "$ref": "#/$defs/Choice"
+                },
+                {
+                  "$ref": "#/$defs/Note"
+                },
+                {
+                  "$ref": "#/$defs/More"
+                }
+              ]
+            }
+          },
+          "wide": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "job",
+          "blocks"
+        ],
+        "additionalProperties": false,
+        "description": "One capability of the replaced product, built from one job's data. `job` is that job's id (\"a\" to \"d\"), so the panel can show which Monid tool paid for it. `wide` panels span the full width."
+      },
+      "Bars": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "unit": {
+            "type": "string"
+          },
+          "filter": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "values"
+        ],
+        "additionalProperties": false,
+        "description": "A horizontal bar chart comparing one real number across 3 to 10 items, largest first. `labels` and `values` have the same length. `unit` names the number (\"upvotes\", \"views\", \"USD\")."
+      },
+      "Trend": {
+        "type": "object",
+        "properties": {
+          "labels": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "labels",
+          "values"
+        ],
+        "additionalProperties": false,
+        "description": "A line chart of one number over time or rank, 4 to 30 points in order. Use only when the data has a real series (dates, months, positions)."
+      },
+      "Table": {
+        "type": "object",
+        "properties": {
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "string",
+                  "number"
+                ]
+              }
+            }
+          },
+          "filter": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "columns",
+          "rows"
+        ],
+        "additionalProperties": false,
+        "description": "A table of real rows. Every row has one cell per column; numbers are passed as numbers so the user can sort by them. Click a header to sort."
+      },
+      "Feed": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/Post"
+            }
+          },
+          "filter": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false,
+        "description": "A list of 3 to 10 Posts, most important first."
+      },
+      "Post": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "scoreLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "additionalProperties": false,
+        "description": "One real post, article, video, review or listing. `meta` is its source, author and date in a few words; `score` is its main number (upvotes, likes, views, rating) and `scoreLabel` names it."
+      },
+      "Choice": {
+        "type": "object",
+        "properties": {
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "options",
+          "value"
+        ],
+        "additionalProperties": false,
+        "description": "A row of 2 to 5 options the user switches between. Bind `value` to a $variable whose default is one of the options, and use it in ternaries to swap what a Panel shows."
+      },
+      "Note": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false,
+        "description": "One sentence: a finding the numbers support, or a limit of the data. Use sparingly."
+      },
+      "More": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "prompt"
+        ],
+        "additionalProperties": false,
+        "description": "A button that fetches more live data and changes the board. `prompt` is the full follow-up request in plain words, naming a real item from the data."
+      }
+    }
+  }
+}
